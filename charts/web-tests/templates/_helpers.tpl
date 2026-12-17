@@ -24,3 +24,28 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ include "web-tests.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
+
+{{- define "web-tests.testAnnotations" -}}
+helm.sh/hook: test
+helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+{{- end -}}
+
+{{/* Pod settings every test pod shares; callers add containers. */}}
+{{- define "web-tests.testPodSpec" -}}
+restartPolicy: Never
+automountServiceAccountToken: false
+activeDeadlineSeconds: {{ .Values.test.activeDeadlineSeconds }}
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  seccompProfile:
+    type: RuntimeDefault
+{{- end -}}
+
+{{- define "web-tests.testContainerSecurity" -}}
+allowPrivilegeEscalation: false
+readOnlyRootFilesystem: true
+capabilities:
+  drop: [ALL]
+{{- end -}}
