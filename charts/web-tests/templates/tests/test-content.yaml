@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "web-tests.fullname" . }}-test-content
+  labels:
+    {{- include "web-tests.labels" . | nindent 4 }}
+  annotations:
+    {{- include "web-tests.testAnnotations" . | nindent 4 }}
+spec:
+  {{- include "web-tests.testPodSpec" . | nindent 2 }}
+  containers:
+    - name: grep
+      image: "{{ .Values.test.image.repository }}:{{ .Values.test.image.tag }}"
+      imagePullPolicy: IfNotPresent
+      command:
+        - sh
+        - -c
+        - wget -q -O - --timeout=5 "http://{{ include "web-tests.fullname" . }}:{{ .Values.service.port }}/" | grep -F {{ .Values.greeting | squote }}
+      resources:
+        {{- toYaml .Values.test.resources | nindent 8 }}
+      securityContext:
+        {{- include "web-tests.testContainerSecurity" . | nindent 8 }}
