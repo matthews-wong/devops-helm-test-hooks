@@ -1,0 +1,35 @@
+image:
+  repository: docker.io/nginxinc/nginx-unprivileged
+  tag: "1.27.3-alpine"
+  pullPolicy: IfNotPresent
+
+# Unprivileged nginx cannot bind below 1024.
+containerPort: 8080
+
+service:
+  port: 80
+
+# Rendered into the served page; the config test greps for it.
+greeting: hello from web-tests
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+test:
+  image:
+    repository: docker.io/library/busybox
+    tag: "1.37.0"
+  # Hard stop so a hung test cannot hold the release open.
+  activeDeadlineSeconds: 60
+  resources:
+    requests:
+      cpu: 10m
+      memory: 8Mi
+    limits:
+      cpu: 50m
+      memory: 16Mi
