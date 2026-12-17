@@ -30,3 +30,16 @@ make validate
 ```
 
 Needs `helm`, `kubeconform` and Python 3 with PyYAML.
+
+## Design notes
+
+- Both test pods share one pod-spec helper, so the deadline, `restartPolicy`
+  and security context cannot drift between hooks.
+- `activeDeadlineSeconds` bounds each test; without it a pod stuck pulling an
+  image would keep `helm test` waiting until the client timeout.
+- Test pods mount no service account token; they only need the Service DNS name.
+- The checker reads the rendered manifests rather than the templates, so it
+  sees what `helm test` would actually create for each values file.
+
+Verified with Helm v4.3.0, kubeconform v0.6.7 (`-strict`, Kubernetes 1.33.0)
+and Python 3.12. `helm test` itself needs a cluster and was not run here.
